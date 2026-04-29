@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management System — C++ Portfolio</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,300&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #05050a;
+            --s1: #0c0c14;
+            --s2: #12121e;
+            --s3: #1a1a2c;
+            --border: rgba(255, 255, 255, 0.07);
+            --border2: rgba(255, 255, 255, 0.12);
+            --cyan: #00e5ff;
+            --cyan-dim: rgba(0, 229, 255, 0.1);
+            --cyan-glow: rgba(0, 229, 255, 0.22);
+            --amber: #ffb300;
+            --amber-dim: rgba(255, 179, 0, 0.09);
+            --violet: #8b5cf6;
+            --green: #00e676;
+            --red: #ff5252;
+            --text: #f0f0f8;
+            --muted: #5a5a78;
+            --muted2: #8888aa;
+            --mono: 'JetBrains Mono', monospace;
+            --sans: 'Outfit', sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            pointer-events: none;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.025) 2px, rgba(0, 0, 0, 0.025) 4px)
+        }
+
+        #blobs {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden
+        }
+
+        .blob {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(110px);
+            animation: bd 14s ease-in-out infinite alternate
+        }
+
+        .b1 {
+            width: 700px;
+            height: 700px;
+            background: radial-gradient(circle, rgba(0, 229, 255, 0.12), transparent 70%);
+            top: -200px;
+            left: -150px
+        }
+
+        .b2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.1), transparent 70%);
+            bottom: -100px;
+            right: -100px;
+            animation-delay: -7s;
+            animation-duration: 10s
+        }
+
+        .b3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, rgba(255, 179, 0, 0.06), transparent 70%);
+            top: 45%;
+            left: 55%;
+            animation-delay: -4s;
+            animation-duration: 18s
+        }
+
+        @keyframes bd {
+            from {
+                transform: translate(0, 0)
+            }
+
+            to {
+                transform: translate(35px, 25px)
+            }
+        }
+
+        .page {
+            position: relative;
+            z-index: 1
+        }
+
+        .wrap {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 28px
+        }
+
+        @media(max-width:600px) {
+            .wrap {
+                padding: 0 16px
+            }
+        }
+
+        /* NAV */
+        nav {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(24px) saturate(1.5);
+            background: rgba(5, 5, 10, 0.8);
+            border-bottom: 1px solid var(--border)
+        }
+
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            gap: 16px
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--text);
+            text-decoration: none;
+            white-space: nowrap
+        }
+
+        .logo-box {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2px
+        }
+
+        .nav-links a {
+            color: var(--muted2);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 6px 14px;
+            border-radius: 8px;
+            transition: all .2s
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: var(--s3)
+        }
+
+        @media(max-width:640px) {
+            .nav-links {
+                display: none
+            }
+        }
+
+        .cpybtn {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--cyan-dim);
+            border: 1px solid var(--cyan-glow);
+            color: var(--cyan);
+            padding: 7px 16px;
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        .cpybtn:hover {
+            background: rgba(0, 229, 255, 0.18)
+        }
+
+        .cpybtn.done {
+            background: rgba(0, 230, 118, 0.1);
+            border-color: rgba(0, 230, 118, 0.3);
+            color: var(--green)
+        }
+
+        /* HERO */
+        .hero {
+            padding: 96px 0 80px
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            background: var(--cyan-dim);
+            border: 1px solid var(--cyan-glow);
+            padding: 7px 16px;
+            border-radius: 100px;
+            margin-bottom: 30px;
+            opacity: 0;
+            animation: up .7s .1s ease forwards
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--cyan);
+            animation: blink 2s infinite
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .2
+            }
+        }
+
+        .hero-title {
+            font-size: clamp(2.6rem, 7vw, 5.2rem);
+            font-weight: 900;
+            line-height: 1.0;
+            letter-spacing: -.04em;
+            margin-bottom: 26px;
+            opacity: 0;
+            animation: up .7s .2s ease forwards
+        }
+
+        .hero-title em {
+            font-style: normal;
+            color: var(--cyan);
+            display: block
+        }
+
+        .hero-title .dim {
+            color: var(--muted2);
+            font-weight: 300
+        }
+
+        .hero-desc {
+            font-size: clamp(.95rem, 2vw, 1.15rem);
+            font-weight: 300;
+            color: var(--muted2);
+            max-width: 620px;
+            line-height: 1.8;
+            margin-bottom: 38px;
+            opacity: 0;
+            animation: up .7s .3s ease forwards
+        }
+
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin-bottom: 50px;
+            opacity: 0;
+            animation: up .7s .4s ease forwards
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 13px;
+            border-radius: 7px;
+            font-family: var(--mono);
+            font-size: 12px;
+            border: 1px solid var(--border);
+            background: var(--s2);
+            color: var(--muted2);
+            transition: all .25s
+        }
+
+        .tag:hover {
+            border-color: var(--border2);
+            color: var(--text)
+        }
+
+        .t-cpp {
+            color: #60a5fa;
+            border-color: rgba(96, 165, 250, .22);
+            background: rgba(96, 165, 250, .06)
+        }
+
+        .t-oop {
+            color: var(--amber);
+            border-color: rgba(255, 179, 0, .22);
+            background: var(--amber-dim)
+        }
+
+        .t-val {
+            color: var(--green);
+            border-color: rgba(0, 230, 118, .22);
+            background: rgba(0, 230, 118, .05)
+        }
+
+        .t-cross {
+            color: var(--violet);
+            border-color: rgba(139, 92, 246, .22);
+            background: rgba(139, 92, 246, .07)
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--s1);
+            opacity: 0;
+            animation: up .7s .5s ease forwards
+        }
+
+        .stat {
+            padding: 22px 16px;
+            text-align: center;
+            border-right: 1px solid var(--border);
+            transition: background .3s
+        }
+
+        .stat:last-child {
+            border-right: none
+        }
+
+        .stat:hover {
+            background: var(--s2)
+        }
+
+        .sn {
+            font-size: 1.9rem;
+            font-weight: 900;
+            letter-spacing: -.04em;
+            color: var(--cyan);
+            line-height: 1;
+            margin-bottom: 6px
+        }
+
+        .sl {
+            font-size: 11px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-weight: 300
+        }
+
+        @media(max-width:480px) {
+            .stats {
+                grid-template-columns: 1fr 1fr
+            }
+
+            .stat:nth-child(2) {
+                border-right: none
+            }
+
+            .stat:nth-child(3) {
+                border-top: 1px solid var(--border);
+                border-right: 1px solid var(--border)
+            }
+
+            .stat:nth-child(4) {
+                border-top: 1px solid var(--border)
+            }
+        }
+
+        @keyframes up {
+            from {
+                opacity: 0;
+                transform: translateY(24px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 80px 0
+        }
+
+        .sec-lbl {
+            font-family: var(--mono);
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: var(--cyan);
+            margin-bottom: 10px
+        }
+
+        .sec-ttl {
+            font-size: clamp(1.5rem, 3.5vw, 2.3rem);
+            font-weight: 800;
+            letter-spacing: -.03em;
+            color: var(--text);
+            margin-bottom: 46px;
+            line-height: 1.15
+        }
+
+        .div {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border2) 30%, var(--border2) 70%, transparent)
+        }
+
+        /* FEATURES */
+        .fgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 13px
+        }
+
+        .fc {
+            position: relative;
+            overflow: hidden;
+            background: var(--s1);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px 22px;
+            transition: transform .3s, border-color .3s, box-shadow .3s
+        }
+
+        .fc::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 16px;
+            background: radial-gradient(circle at 0% 0%, rgba(0, 229, 255, 0.06), transparent 60%);
+            opacity: 0;
+            transition: opacity .3s
+        }
+
+        .fc:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 229, 255, .22);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, .4), 0 0 0 1px rgba(0, 229, 255, .08)
+        }
+
+        .fc:hover::before {
+            opacity: 1
+        }
+
+        .fn {
+            font-family: var(--mono);
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 300;
+            margin-bottom: 14px;
+            letter-spacing: .04em
+        }
+
+        .fi {
+            font-size: 1.9rem;
+            margin-bottom: 13px;
+            display: block
+        }
+
+        .fc h3 {
+            font-size: 1.02rem;
+            font-weight: 700;
+            margin-bottom: 9px;
+            letter-spacing: -.01em
+        }
+
+        .fc p {
+            font-size: .82rem;
+            color: var(--muted2);
+            line-height: 1.65;
+            font-family: var(--mono);
+            font-weight: 300
+        }
+
+        /* TERMINAL */
+        .tbox {
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .65), 0 0 0 1px var(--border2), inset 0 1px 0 rgba(255, 255, 255, .05)
+        }
+
+        .tbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            height: 48px;
+            background: var(--s2);
+            border-bottom: 1px solid var(--border);
+            flex-wrap: wrap;
+            gap: 8px
+        }
+
+        .dots {
+            display: flex;
+            gap: 7px;
+            align-items: center
+        }
+
+        .d {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%
+        }
+
+        .dr {
+            background: #ff5f57
+        }
+
+        .dy {
+            background: #febc2e
+        }
+
+        .dg {
+            background: #28c840
+        }
+
+        .tfile {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted);
+            margin-left: 10px
+        }
+
+        .tfile b {
+            color: var(--muted2)
+        }
+
+        .tbody {
+            padding: 22px 24px;
+            min-height: 380px;
+            max-height: 460px;
+            overflow-y: auto;
+            background: #07070e;
+            font-family: var(--mono);
+            font-size: 13px;
+            line-height: 1.85;
+            scroll-behavior: smooth
+        }
+
+        .tbody::-webkit-scrollbar {
+            width: 5px
+        }
+
+        .tbody::-webkit-scrollbar-thumb {
+            background: var(--s3);
+            border-radius: 3px
+        }
+
+        /* terminal palette */
+        .ts {
+            color: var(--muted)
+        }
+
+        .th {
+            color: var(--cyan);
+            font-weight: 700
+        }
+
+        .tm {
+            color: #89ddff
+        }
+
+        .tp {
+            color: var(--cyan)
+        }
+
+        .ti {
+            color: var(--amber)
+        }
+
+        .tok {
+            color: var(--green)
+        }
+
+        .terr {
+            color: var(--red)
+        }
+
+        .td2 {
+            color: var(--text)
+        }
+
+        .tc {
+            color: #546e7a;
+            font-style: italic
+        }
+
+        .tctrl {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 14px 16px;
+            background: var(--s2);
+            border-top: 1px solid var(--border)
+        }
+
+        .tbtn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--s3);
+            color: var(--muted2);
+            font-family: var(--mono);
+            font-size: 11.5px;
+            cursor: pointer;
+            transition: all .2s;
+            font-weight: 400
+        }
+
+        .tbtn:hover,
+        .tbtn.act {
+            border-color: var(--cyan-glow);
+            color: var(--cyan);
+            background: var(--cyan-dim)
+        }
+
+        .tclr {
+            margin-left: auto;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid rgba(255, 82, 82, .2);
+            background: rgba(255, 82, 82, .06);
+            color: #ff5252;
+            font-family: var(--mono);
+            font-size: 11.5px;
+            transition: all .2s
+        }
+
+        .tclr:hover {
+            background: rgba(255, 82, 82, .14)
+        }
+
+        /* CODE */
+        .cbox {
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 32px 80px rgba(0, 0, 0, .5), 0 0 0 1px var(--border2)
+        }
+
+        .cbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            height: 50px;
+            background: var(--s2);
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .cbar-l {
+            display: flex;
+            align-items: center;
+            gap: 10px
+        }
+
+        .cfile2 {
+            font-family: var(--mono);
+            font-size: 12.5px;
+            color: var(--muted)
+        }
+
+        .cfile2 b {
+            color: var(--text)
+        }
+
+        .clang {
+            font-family: var(--mono);
+            font-size: 10px;
+            color: #60a5fa;
+            background: rgba(96, 165, 250, .1);
+            border: 1px solid rgba(96, 165, 250, .2);
+            padding: 3px 10px;
+            border-radius: 5px;
+            font-weight: 500;
+            letter-spacing: .05em
+        }
+
+        .ccpy {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--cyan-dim);
+            border: 1px solid var(--cyan-glow);
+            color: var(--cyan);
+            padding: 7px 18px;
+            border-radius: 8px;
+            font-family: var(--mono);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .2s;
+            font-weight: 500
+        }
+
+        .ccpy:hover {
+            background: rgba(0, 229, 255, .2);
+            transform: scale(1.02)
+        }
+
+        .ccpy.done {
+            background: rgba(0, 230, 118, .1);
+            border-color: rgba(0, 230, 118, .3);
+            color: var(--green)
+        }
+
+        .cscroll {
+            max-height: 700px;
+            overflow: auto;
+            background: #06060c
+        }
+
+        .cscroll::-webkit-scrollbar {
+            width: 7px;
+            height: 7px
+        }
+
+        .cscroll::-webkit-scrollbar-thumb {
+            background: var(--s3);
+            border-radius: 4px
+        }
+
+        pre.code {
+            font-family: var(--mono);
+            font-size: 13px;
+            line-height: 1.75;
+            padding: 22px 0;
+            tab-size: 4
+        }
+
+        .cl {
+            display: flex;
+            min-height: 1.75em
+        }
+
+        .cl:hover {
+            background: rgba(255, 255, 255, .022)
+        }
+
+        .ln {
+            min-width: 58px;
+            text-align: right;
+            padding: 0 18px 0 14px;
+            color: #2a2a45;
+            user-select: none;
+            flex-shrink: 0;
+            position: sticky;
+            left: 0;
+            background: #06060c;
+            font-size: 12px;
+            line-height: 1.75em
+        }
+
+        .cl:hover .ln {
+            color: var(--muted)
+        }
+
+        .lc {
+            flex: 1;
+            padding-right: 32px;
+            white-space: pre
+        }
+
+        /* syntax */
+        .kw {
+            color: #c792ea
+        }
+
+        .tp2 {
+            color: #80cbc4
+        }
+
+        .fn2 {
+            color: #82aaff
+        }
+
+        .str {
+            color: #c3e88d
+        }
+
+        .num {
+            color: #f78c6c
+        }
+
+        .cm {
+            color: #37475a;
+            font-style: italic
+        }
+
+        .pp {
+            color: #f07178
+        }
+
+        .inc {
+            color: #ffcb6b
+        }
+
+        .op {
+            color: #89ddff
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 56px 0;
+            border-top: 1px solid var(--border)
+        }
+
+        .foot-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px
+        }
+
+        .foot-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--mono);
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .foot-brand span {
+            color: var(--cyan)
+        }
+
+        .foot-meta {
+            font-family: var(--mono);
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+        /* SCROLL REVEAL */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity .65s ease, transform .65s ease
+        }
+
+        .reveal.in {
+            opacity: 1;
+            transform: none
+        }
+    </style>
+</head>
+
+<body>
+    <div id="blobs">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+    </div>
+    <div class="page">
+
+        <!-- NAV -->
+        <nav>
+            <div class="wrap nav-inner">
+                <a href="#" class="nav-logo">
+                    <div class="logo-box">⌨</div>
+                    student_system<span style="color:var(--cyan)">.cpp</span>
+                </a>
+                <div class="nav-links">
+                    <a href="#features">Features</a>
+                    <a href="#demo">Demo</a>
+                    <a href="#code">Source</a>
+                </div>
+                <button class="cpybtn" id="navCopy" onclick="copyAll()">
+                    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <rect x="9" y="9" width="13" height="13" rx="2" />
+                        <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                    </svg>
+                    Copy Code
+                </button>
+            </div>
+        </nav>
+
+        <!-- HERO -->
+        <header class="hero">
+            <div class="wrap">
+                <div class="eyebrow">C++ Console Application</div>
+                <h1 class="hero-title">
+                    Student<br>
+                    <em>Management</em>
+                    <span class="dim">System</span>
+                </h1>
+                <p class="hero-desc">
+                    A fully-featured console application implementing complete CRUD operations with strict input
+                    validation, case-insensitive search, duplicate ID prevention, and cross-platform terminal support.
+                </p>
+                <div class="tags">
+                    <span class="tag t-cpp">⚙ C++17</span>
+                    <span class="tag t-oop">◈ Structs &amp; OOP</span>
+                    <span class="tag t-val">✓ Input Validation</span>
+                    <span class="tag t-cross">⊕ Cross-Platform</span>
+                    <span class="tag">⌥ Static Members</span>
+                    <span class="tag">↻ Array Shift Delete</span>
+                    <span class="tag">∿ Case-Insensitive Search</span>
+                </div>
+                <div class="stats">
+                    <div class="stat">
+                        <div class="sn">8</div>
+                        <div class="sl">menu options</div>
+                    </div>
+                    <div class="stat">
+                        <div class="sn">100</div>
+                        <div class="sl">max students</div>
+                    </div>
+                    <div class="stat">
+                        <div class="sn">5</div>
+                        <div class="sl">fields / record</div>
+                    </div>
+                    <div class="stat">
+                        <div class="sn">270+</div>
+                        <div class="sl">lines of code</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="div"></div>
+
+        <!-- FEATURES -->
+        <section id="features">
+            <div class="wrap">
+                <div class="sec-lbl reveal">// capabilities</div>
+                <div class="sec-ttl reveal">What It Does</div>
+                <div class="fgrid">
+                    <div class="fc reveal">
+                        <div class="fn">01</div><span class="fi">➕</span>
+                        <h3>Add Student</h3>
+                        <p>Stores full name, age, GPA, phone number, and a unique ID. Every field runs through strict
+                            validation before the record is committed.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">02</div><span class="fi">📋</span>
+                        <h3>Show All</h3>
+                        <p>Iterates the student array and prints each record in a structured, readable format with clear
+                            separators and labeled fields.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">03</div><span class="fi">🔍</span>
+                        <h3>Case-Insensitive Search</h3>
+                        <p>Uses a toLower() helper to compare names without case sensitivity — "sara ali" finds "Sara
+                            Ali" perfectly.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">04</div><span class="fi">🗑️</span>
+                        <h3>Delete by Any Field</h3>
+                        <p>Remove a student by name, ID, or phone number. Array shift maintains a compact, gap-free
+                            storage structure afterward.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">05</div><span class="fi">✏️</span>
+                        <h3>Granular Update</h3>
+                        <p>Edit a single field or all fields at once. ID changes are checked against existing records to
+                            prevent duplicates.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">06</div><span class="fi">🛡️</span>
+                        <h3>Full Input Validation</h3>
+                        <p>Age 1–120, GPA 0.0–4.0, digits-only phone, no negative or duplicate IDs — all enforced via
+                            retry loops.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">07</div><span class="fi">💻</span>
+                        <h3>Cross-Platform Clear</h3>
+                        <p>#ifdef _WIN32 conditionally calls cls on Windows or clear on macOS/Linux, keeping the UX
+                            clean on every OS.</p>
+                    </div>
+                    <div class="fc reveal">
+                        <div class="fn">08</div><span class="fi">🔢</span>
+                        <h3>Static Counter</h3>
+                        <p>Student::num is a static class member shared across all instances — always reflecting the
+                            precise live count of enrolled students.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="div"></div>
+
+        <!-- TERMINAL -->
+        <section id="demo">
+            <div class="wrap">
+                <div class="sec-lbl reveal">// interactive demo</div>
+                <div class="sec-ttl reveal">See It Running</div>
+                <div class="tbox reveal">
+                    <div class="tbar">
+                        <div style="display:flex;align-items:center;gap:8px">
+                            <div class="dots">
+                                <div class="d dr"></div>
+                                <div class="d dy"></div>
+                                <div class="d dg"></div>
+                            </div>
+                            <span class="tfile">bash — <b>student_system.exe</b></span>
+                        </div>
+                        <span style="font-family:var(--mono);font-size:11px;color:var(--muted)">simulation mode</span>
+                    </div>
+                    <div class="tbody" id="term">
+                        <div class="ts">$ g++ -std=c++17 -O2 student_system.cpp -o student_system</div>
+                        <div class="ts">$ ./student_system</div><br>
+                        <div class="tok">Compilation successful. Program running...</div><br>
+                    </div>
+                    <div class="tctrl">
+                        <button class="tbtn" onclick="tSim('menu',this)">📋 Menu</button>
+                        <button class="tbtn" onclick="tSim('add',this)">➕ Add Student</button>
+                        <button class="tbtn" onclick="tSim('show',this)">👁 Show All</button>
+                        <button class="tbtn" onclick="tSim('search',this)">🔍 Search</button>
+                        <button class="tbtn" onclick="tSim('update',this)">✏️ Update</button>
+                        <button class="tbtn" onclick="tSim('delete',this)">🗑 Delete</button>
+                        <button class="tbtn" onclick="tSim('validation',this)">⚠ Validation</button>
+                        <button class="tclr" onclick="tClear()">✕ Clear</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="div"></div>
+
+        <!-- FULL SOURCE CODE -->
+        <section id="code">
+            <div class="wrap">
+                <div class="sec-lbl reveal">// full source code</div>
+                <div class="sec-ttl reveal">student_system.cpp <span
+                        style="color:var(--muted2);font-weight:300;font-size:1rem">— complete listing</span></div>
+                <div class="cbox reveal">
+                    <div class="cbar">
+                        <div class="cbar-l">
+                            <div class="dots" style="gap:6px">
+                                <div class="d dr"></div>
+                                <div class="d dy"></div>
+                                <div class="d dg"></div>
+                            </div>
+                            <span class="cfile2"><b>student_system</b>.cpp</span>
+                            <span class="clang">C++17</span>
+                        </div>
+                        <button class="ccpy" id="codeBtn" onclick="copyAll()">
+                            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"
+                                viewBox="0 0 24 24">
+                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                            </svg>
+                            Copy Full Code
+                        </button>
+                    </div>
+                    <div class="cscroll">
+                        <pre class="code" id="codeBlock"></pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer>
+            <div class="wrap">
+                <div class="foot-inner">
+                    <div class="foot-brand">
+                        <div class="logo-box" style="width:28px;height:28px;border-radius:7px;font-size:12px">⌨</div>
+                        student_system<span>.cpp</span> — C++17 Portfolio Project
+                    </div>
+                    <div class="foot-meta">OOP · CRUD · Validation · Cross-Platform</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // ── FULL SOURCE ──
+        const SRC = `#include <iostream>
+#include <string>
+#include <limits>
+#include <algorithm>
+#include <cctype>
+using namespace std;
+
+const int MAX = 100;
+
+struct Student {
+    string name = "";
+    int    age = 0;
+    float  grade = 0.0f;
+    string phone_number = "";
+    int    id = 0;
+    static int num;
+};
+
+Student students[MAX];
+int countStudent = 0;
+
+// FIX 3: helper لمقارنة الأسماء بدون case-sensitivity
+string toLower(const string& s) {
+    string result = s;
+    transform(result.begin(), result.end(), result.begin(), ::tolower);
+    return result;
+}
+
+// FIX 5: helper للتحقق من تكرار الـ ID
+bool idExists(int id) {
+    for (int i = 0; i < countStudent; i++)
+        if (students[i].id == id) return true;
+    return false;
+}
+
+void addStudent() {
+
+    if (countStudent >= MAX) {
+        cout << "Student list is full. Cannot add more students.\\n";
+        return;
+    }
+
+    cout << "Enter student's full name: ";
+    getline(cin, students[countStudent].name);
+
+    // FIX 6: validation على العمر
+    cout << "Enter student's age: ";
+    while (!(cin >> students[countStudent].age) ||
+        students[countStudent].age <= 0 ||
+        students[countStudent].age > 120) {
+        cout << "Invalid age. Please enter a value between 1 and 120: ";
+        cin.clear();
+        cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+    }
+
+    cout << "Enter student's GPA (0.0 - 4.0): ";
+    float g;
+    while (true) {
+        if (!(cin >> g) || g < 0.0f || g > 4.0f) {
+            cout << "Error: Please enter a valid GPA between 0.0 and 4.0: ";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+            continue;
+        }
+        students[countStudent].grade = g;
+        break;
+    }
+
+    // FIX 7: validation على الـ phone number
+    cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+    while (true) {
+        cout << "Enter student's phone number (digits only): ";
+        getline(cin, students[countStudent].phone_number);
+        bool valid = !students[countStudent].phone_number.empty();
+        for (char c : students[countStudent].phone_number)
+            if (!isdigit(c)) { valid = false; break; }
+        if (valid) break;
+        cout << "Invalid phone number. Use digits only.\\n";
+    }
+
+    // FIX 5: منع تكرار الـ ID
+    cout << "Enter student's ID number: ";
+    int newId;
+    while (!(cin >> newId) || newId <= 0 || idExists(newId)) {
+        if (cin.fail()) {
+            cout << "Invalid input. Please enter a valid ID number: ";
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+        }
+        else {
+            cout << "ID already exists. Please enter a unique ID: ";
+        }
+    }
+    students[countStudent].id = newId;
+
+    countStudent++;
+    Student::num++;
+
+    cout << "Student added successfully.\\n";
+}
+
+void showStudents() {
+    if (countStudent == 0) {
+        cout << "No students have been added yet.\\n";
+        return;
+    }
+    for (int i = 0; i < countStudent; i++) {
+        cout << "\\nStudent #" << i + 1 << ":\\n";
+        cout << "  Name         : " << students[i].name << "\\n";
+        cout << "  Age          : " << students[i].age << "\\n";
+        cout << "  GPA          : " << students[i].grade << "\\n";
+        cout << "  Phone Number : " << students[i].phone_number << "\\n";
+        cout << "  ID           : " << students[i].id << "\\n";
+        cout << "------------------------------------------------------\\n";
+    }
+}
+
+void searchStudent() {
+    string name;
+    cout << "Enter the student's name to search for: ";
+    getline(cin, name);
+
+    for (int i = 0; i < countStudent; i++) {
+        if (toLower(students[i].name) == toLower(name)) { // FIX 3
+            cout << "\\nStudent found! Here are their details:\\n";
+            cout << "  Name         : " << students[i].name << "\\n";
+            cout << "  Age          : " << students[i].age << "\\n";
+            cout << "  GPA          : " << students[i].grade << "\\n";
+            cout << "  Phone Number : " << students[i].phone_number << "\\n";
+            cout << "  ID           : " << students[i].id << "\\n";
+            return;
+        }
+    }
+
+    cout << "Student not found. Please check the name and try again.\\n";
+}
+
+int Student::num = 0;
+
+int main() {
+
+    int choice;
+
+    do {
+        cout << "\\n========== Student Management System ==========\\n";
+        cout << "1- Add Student\\n";
+        cout << "2- Show All Students\\n";
+        cout << "3- Search for a Student\\n";
+        cout << "4- Clear Screen\\n";
+        cout << "5- Delete a Student\\n";
+        cout << "6- Show Total Number of Students\\n";
+        cout << "7- Update Student Information\\n";
+        cout << "8- Exit\\n";
+        cout << "================================================\\n";
+        cout << "Enter your choice (1-8): ";
+        cin >> choice;
+        cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+
+        if (cin.fail()) {
+            cout << "Invalid input. Please enter a number between 1 and 8.\\n";
+            cin.clear();
+            cin.ignore(1000, '\\n');
+            continue;
+        }
+
+        switch (choice) {
+
+        case 1:
+            addStudent();
+            break;
+
+        case 2:
+            showStudents();
+            break;
+
+        case 3:
+            searchStudent();
+            break;
+
+        case 4:
+            // FIX 2: cross-platform clear screen
+#ifdef _WIN32
+            system("cls");
+#else
+            system("clear");
+#endif
+            break;
+
+        case 5:
+        {
+            // FIX 1: استخدام getline عشان الأسماء اللي فيها مسافات
+            string input;
+            cout << "Enter the student's name, ID, or phone number to delete: ";
+            getline(cin, input);
+
+            bool found = false;
+
+            for (int i = 0; i < countStudent; i++) {
+                if (toLower(input) == toLower(students[i].name) || // FIX 3
+                    input == to_string(students[i].id) ||
+                    input == students[i].phone_number)
+                {
+                    for (int j = i; j < countStudent - 1; j++) {
+                        students[j] = students[j + 1];
+                    }
+                    countStudent--;
+                    Student::num--;
+                    found = true;
+                    cout << "Student deleted successfully.\\n";
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Student not found. Please check the details and try again.\\n";
+            }
+
+            break;
+        }
+
+        case 6:
+            cout << "Total number of students: " << Student::num << "\\n";
+            break;
+
+        case 7:
+        {
+            string input;
+            cout << "Enter the student's name or ID to update: ";
+            getline(cin, input);
+
+            bool found = false;
+
+            for (int i = 0; i < countStudent; i++) {
+                if (toLower(input) == toLower(students[i].name) || // FIX 3
+                    input == to_string(students[i].id)) {
+                    found = true;
+
+                    int editChoice;
+                    cout << "\\nWhat would you like to update?\\n";
+                    cout << "1- Name\\n";
+                    cout << "2- Age\\n";
+                    cout << "3- GPA\\n";
+                    cout << "4- Phone Number\\n";
+                    cout << "5- ID\\n";
+                    cout << "6- Update All Fields\\n";
+                    cout << "Enter your choice: ";
+                    cin >> editChoice;
+                    cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+
+                    switch (editChoice) {
+                    case 1:
+                        cout << "Enter new name: ";
+                        getline(cin, students[i].name);
+                        break;
+                    case 2:
+                        cout << "Enter new age (1-120): ";
+                        while (!(cin >> students[i].age) ||
+                            students[i].age <= 0 ||
+                            students[i].age > 120) {
+                            cout << "Invalid age. Enter a value between 1 and 120: ";
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                        }
+                        break;
+                    case 3:
+                        cout << "Enter new GPA (0.0 - 4.0): ";
+                        while (!(cin >> students[i].grade) ||
+                            students[i].grade < 0 ||
+                            students[i].grade > 4) {
+                            cout << "Error: GPA must be between 0.0 and 4.0. Please try again: ";
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                        }
+                        break;
+                    case 4:
+                        while (true) {
+                            cout << "Enter new phone number (digits only): ";
+                            getline(cin, students[i].phone_number);
+                            bool valid = !students[i].phone_number.empty();
+                            for (char c : students[i].phone_number)
+                                if (!isdigit(c)) { valid = false; break; }
+                            if (valid) break;
+                            cout << "Invalid phone number. Use digits only.\\n";
+                        }
+                        break;
+                    case 5:
+                        cout << "Enter new ID: ";
+                        {
+                            int newId;
+                            while (!(cin >> newId) || newId <= 0 ||
+                                (newId != students[i].id && idExists(newId))) {
+                                if (cin.fail()) {
+                                    cout << "Invalid input. Enter a valid ID: ";
+                                    cin.clear();
+                                    cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                                }
+                                else {
+                                    cout << "ID already exists. Enter a unique ID: ";
+                                }
+                            }
+                            students[i].id = newId;
+                        }
+                        break;
+                    case 6:
+                        cout << "Enter new name: ";
+                        getline(cin, students[i].name);
+                        cout << "Enter new age (1-120): ";
+                        while (!(cin >> students[i].age) ||
+                            students[i].age <= 0 ||
+                            students[i].age > 120) {
+                            cout << "Invalid age. Enter a value between 1 and 120: ";
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                        }
+                        cout << "Enter new GPA (0.0 - 4.0): ";
+                        while (!(cin >> students[i].grade) ||
+                            students[i].grade < 0 ||
+                            students[i].grade > 4) {
+                            cout << "Error: GPA must be between 0.0 and 4.0. Please try again: ";
+                            cin.clear();
+                            cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                        }
+                        cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                        while (true) {
+                            cout << "Enter new phone number (digits only): ";
+                            getline(cin, students[i].phone_number);
+                            bool valid = !students[i].phone_number.empty();
+                            for (char c : students[i].phone_number)
+                                if (!isdigit(c)) { valid = false; break; }
+                            if (valid) break;
+                            cout << "Invalid phone number. Use digits only.\\n";
+                        }
+                        cout << "Enter new ID: ";
+                        {
+                            int newId;
+                            while (!(cin >> newId) || newId <= 0 ||
+                                (newId != students[i].id && idExists(newId))) {
+                                if (cin.fail()) {
+                                    cout << "Invalid input. Enter a valid ID: ";
+                                    cin.clear();
+                                    cin.ignore(numeric_limits<streamsize>::max(), '\\n');
+                                }
+                                else {
+                                    cout << "ID already exists. Enter a unique ID: ";
+                                }
+                            }
+                            students[i].id = newId;
+                        }
+                        break;
+                    default:
+                        cout << "Invalid choice. No changes were made.\\n";
+                    }
+
+                    cout << "Student information updated successfully.\\n";
+                    break;
+                }
+            }
+
+            if (!found) {
+                cout << "Student not found. Please check the name or ID and try again.\\n";
+            }
+
+            break;
+        }
+
+        case 8:
+            cout << "Exiting the system. Goodbye!\\n";
+            break;
+
+        default:
+            cout << "Invalid choice. Please enter a number between 1 and 8.\\n";
+            break;
+
+        } // end switch
+
+    } while (choice != 8);
+
+    return 0;
+}`;
+
+        // ── SYNTAX HIGHLIGHTER ──
+        function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }
+
+        function hlLine(raw) {
+            let s = esc(raw);
+            // split comment
+            let cmt = '', body = s;
+            const ci = s.indexOf('//');
+            if (ci !== -1) { body = s.slice(0, ci); cmt = s.slice(ci); }
+
+            // preprocessor line
+            if (/^\s*#/.test(body)) {
+                body = body.replace(/(&lt;[^&]+&gt;|"[^"]*")/g, '<span class="inc">$1</span>');
+                body = body.replace(/^(\s*)(#\w+)/, '$1<span class="pp">$2</span>');
+                return body + (cmt ? `<span class="cm">${cmt}</span>` : '');
+            }
+
+            // string literals
+            body = body.replace(/"((?:[^"\\]|\\.)*)"/g, '<span class="str">"$1"</span>');
+            // char literals
+            body = body.replace(/'((?:[^'\\]|\\.)*)'/g, '<span class="str">\'$1\'</span>');
+            // numbers
+            body = body.replace(/\b(\d+\.?\d*[ufUF]?)\b/g, '<span class="num">$1</span>');
+            // types
+            ['string', 'int', 'float', 'bool', 'char', 'void', 'streamsize', 'auto', 'size_t'].forEach(t => {
+                body = body.replace(new RegExp(`\\b(${t})\\b`, 'g'), '<span class="tp2">$1</span>');
+            });
+            // keywords
+            ['using', 'namespace', 'const', 'struct', 'static', 'return', 'if', 'else', 'for',
+                'while', 'continue', 'break', 'do', 'switch', 'case', 'default', 'true', 'false', 'nullptr'].forEach(k => {
+                    body = body.replace(new RegExp(`\\b(${k})\\b`, 'g'), '<span class="kw">$1</span>');
+                });
+            // function calls
+            body = body.replace(/\b([a-zA-Z_]\w*)\s*(?=\()/g, (m, p1) => {
+                return ['if', 'while', 'for', 'switch', 'do'].includes(p1) ? m : `<span class="fn2">${p1}</span>`;
+            });
+            // scope / arrow
+            body = body.replace(/(::)/g, '<span class="op">$1</span>');
+
+            return body + (cmt ? `<span class="cm">${cmt}</span>` : '');
+        }
+
+        function renderCode() {
+            const lines = SRC.split('\n');
+            document.getElementById('codeBlock').innerHTML = lines.map((l, i) =>
+                `<div class="cl"><span class="ln">${i + 1}</span><span class="lc">${hlLine(l) || ' '}</span></div>`
+            ).join('');
+        }
+        renderCode();
+
+        // ── COPY ──
+        function copyAll() {
+            navigator.clipboard.writeText(SRC).then(() => {
+                ['navCopy', 'codeBtn'].forEach(id => {
+                    const b = document.getElementById(id); if (!b) return;
+                    const orig = b.innerHTML;
+                    b.classList.add('done');
+                    b.innerHTML = b.innerHTML.replace(/Copy.*/, '✓ Copied!');
+                    setTimeout(() => { b.classList.remove('done'); b.innerHTML = orig; }, 2200);
+                });
+            });
+        }
+
+        // ── TERMINAL ──
+        const T = document.getElementById('term');
+        let busy = false;
+        async function tPrint(html, d = 0) {
+            return new Promise(r => setTimeout(() => {
+                const div = document.createElement('div');
+                div.innerHTML = html; T.appendChild(div); T.scrollTop = T.scrollHeight; r();
+            }, d));
+        }
+        async function tLines(arr) {
+            if (busy) return; busy = true;
+            for (const [h, d] of arr) await tPrint(h, d);
+            busy = false;
+        }
+        function tClear() {
+            T.innerHTML = '<div class="ts">$ ./student_system</div><div class="ts">— cleared —</div><br>';
+        }
+
+        const SIMS = {
+            menu: [
+                [`<span class="ts">$ </span><span class="ti">Displaying main menu...</span>`, 0],
+                [`<br>`, 80],
+                [`<span class="th">========== Student Management System ==========</span>`, 120],
+                [`<span class="tm">1- Add Student</span>`, 80],
+                [`<span class="tm">2- Show All Students</span>`, 70],
+                [`<span class="tm">3- Search for a Student</span>`, 70],
+                [`<span class="tm">4- Clear Screen</span>`, 70],
+                [`<span class="tm">5- Delete a Student</span>`, 70],
+                [`<span class="tm">6- Show Total Number of Students</span>`, 70],
+                [`<span class="tm">7- Update Student Information</span>`, 70],
+                [`<span class="tm">8- Exit</span>`, 70],
+                [`<span class="th">================================================</span>`, 70],
+                [`<span class="tp">Enter your choice (1-8): </span><span class="ti">_</span>`, 100],
+                [`<br>`, 180],
+            ],
+            add: [
+                [`<span class="tp">❯</span> <span class="ti">1</span>  <span class="tc">// Add Student</span>`, 0],
+                [`<span class="tp">Enter student's full name:</span>  <span class="ti">Ahmed Mohamed Ali</span>`, 350],
+                [`<span class="tp">Enter student's age:</span>  <span class="ti">21</span>`, 400],
+                [`<span class="tp">Enter student's GPA (0.0 - 4.0):</span>  <span class="ti">3.75</span>`, 420],
+                [`<span class="tp">Enter student's phone number (digits only):</span>  <span class="ti">01012345678</span>`, 450],
+                [`<span class="tp">Enter student's ID number:</span>  <span class="ti">2024001</span>`, 420],
+                [`<br>`, 80],
+                [`<span class="tok">✓ Student added successfully.</span>`, 280],
+                [`<span class="tc">  countStudent++ → 1  |  Student::num++ → 1</span>`, 140],
+                [`<br>`, 150],
+            ],
+            show: [
+                [`<span class="tp">❯</span> <span class="ti">2</span>  <span class="tc">// Show All Students</span>`, 0],
+                [`<br>`, 160],
+                [`<span class="th">Student #1:</span>`, 200],
+                [`<span class="td2">  Name         : Ahmed Mohamed Ali</span>`, 85],
+                [`<span class="td2">  Age          : 21</span>`, 70],
+                [`<span class="td2">  GPA          : 3.75</span>`, 70],
+                [`<span class="td2">  Phone Number : 01012345678</span>`, 70],
+                [`<span class="td2">  ID           : 2024001</span>`, 70],
+                [`<span class="ts">------------------------------------------------------</span>`, 70],
+                [`<span class="th">Student #2:</span>`, 140],
+                [`<span class="td2">  Name         : Sara Ahmed</span>`, 70],
+                [`<span class="td2">  Age          : 19</span>`, 70],
+                [`<span class="td2">  GPA          : 3.92</span>`, 70],
+                [`<span class="td2">  Phone Number : 01198765432</span>`, 70],
+                [`<span class="td2">  ID           : 2024002</span>`, 70],
+                [`<span class="ts">------------------------------------------------------</span>`, 70],
+                [`<span class="th">Student #3:</span>`, 140],
+                [`<span class="td2">  Name         : Omar Hassan</span>`, 70],
+                [`<span class="td2">  Age          : 22</span>`, 70],
+                [`<span class="td2">  GPA          : 3.10</span>`, 70],
+                [`<span class="td2">  Phone Number : 01234567890</span>`, 70],
+                [`<span class="td2">  ID           : 2024003</span>`, 70],
+                [`<span class="ts">------------------------------------------------------</span>`, 70],
+                [`<br>`, 80],
+            ],
+            search: [
+                [`<span class="tp">❯</span> <span class="ti">3</span>  <span class="tc">// Search for a Student</span>`, 0],
+                [`<span class="tp">Enter the student's name to search for:</span>  <span class="ti">sara ahmed</span>`, 350],
+                [`<span class="tc">  toLower("sara ahmed") == toLower("Sara Ahmed") → true ✓</span>`, 340],
+                [`<br>`, 80],
+                [`<span class="tok">✓ Student found! Here are their details:</span>`, 270],
+                [`<span class="td2">  Name         : Sara Ahmed</span>`, 85],
+                [`<span class="td2">  Age          : 19</span>`, 70],
+                [`<span class="td2">  GPA          : 3.92</span>`, 70],
+                [`<span class="td2">  Phone Number : 01198765432</span>`, 70],
+                [`<span class="td2">  ID           : 2024002</span>`, 70],
+                [`<br>`, 120],
+            ],
+            update: [
+                [`<span class="tp">❯</span> <span class="ti">7</span>  <span class="tc">// Update Student</span>`, 0],
+                [`<span class="tp">Enter the student's name or ID to update:</span>  <span class="ti">2024003</span>`, 350],
+                [`<span class="tc">  Matched by ID → students[2]</span>`, 280],
+                [`<br>`, 80],
+                [`<span class="th">What would you like to update?</span>`, 180],
+                [`<span class="tm">1-Name  2-Age  3-GPA  4-Phone  5-ID  6-All Fields</span>`, 90],
+                [`<span class="tp">Enter your choice:</span>  <span class="ti">3</span>`, 340],
+                [`<span class="tp">Enter new GPA (0.0 - 4.0):</span>  <span class="ti">3.65</span>`, 380],
+                [`<br>`, 80],
+                [`<span class="tok">✓ Student information updated successfully.</span>`, 270],
+                [`<span class="tc">  students[2].grade = 3.65f</span>`, 130],
+                [`<br>`, 120],
+            ],
+            delete: [
+                [`<span class="tp">❯</span> <span class="ti">5</span>  <span class="tc">// Delete Student</span>`, 0],
+                [`<span class="tp">Enter the student's name, ID, or phone number to delete:</span>  <span class="ti">01012345678</span>`, 350],
+                [`<span class="tc">  Matched by phone → students[0]</span>`, 280],
+                [`<span class="tc">  Array shift: students[0]←students[1]←students[2]</span>`, 280],
+                [`<span class="tc">  countStudent-- → 2  |  Student::num-- → 2</span>`, 200],
+                [`<br>`, 80],
+                [`<span class="tok">✓ Student deleted successfully.</span>`, 270],
+                [`<br>`, 120],
+            ],
+            validation: [
+                [`<span class="tp">❯</span> <span class="ti">1</span>  <span class="tc">// Add Student — Validation Demo</span>`, 0],
+                [`<span class="tp">Enter student's full name:</span>  <span class="ti">Youssef Khaled</span>`, 320],
+                [`<br>`, 60],
+                [`<span class="tc">  ── AGE ──────────────────────────────────</span>`, 100],
+                [`<span class="tp">Enter student's age:</span>  <span class="ti">-3</span>`, 340],
+                [`<span class="terr">✗ Invalid age. Please enter a value between 1 and 120:</span>  <span class="ti">0</span>`, 300],
+                [`<span class="terr">✗ Invalid age. Please enter a value between 1 and 120:</span>  <span class="ti">200</span>`, 300],
+                [`<span class="terr">✗ Invalid age. Please enter a value between 1 and 120:</span>  <span class="ti">20</span>`, 300],
+                [`<span class="tok">✓ Age accepted: 20</span>`, 180],
+                [`<br>`, 60],
+                [`<span class="tc">  ── GPA ──────────────────────────────────</span>`, 100],
+                [`<span class="tp">Enter student's GPA (0.0 - 4.0):</span>  <span class="ti">5.5</span>`, 340],
+                [`<span class="terr">✗ Error: Please enter a valid GPA between 0.0 and 4.0:</span>  <span class="ti">-1</span>`, 300],
+                [`<span class="terr">✗ Error: Please enter a valid GPA between 0.0 and 4.0:</span>  <span class="ti">3.4</span>`, 300],
+                [`<span class="tok">✓ GPA accepted: 3.4</span>`, 180],
+                [`<br>`, 60],
+                [`<span class="tc">  ── PHONE (digits only) ──────────────────</span>`, 100],
+                [`<span class="tp">Enter student's phone number (digits only):</span>  <span class="ti">0101-abc-def</span>`, 340],
+                [`<span class="terr">✗ Invalid phone number. Use digits only.</span>`, 260],
+                [`<span class="tp">Enter student's phone number (digits only):</span>  <span class="ti">01056789012</span>`, 300],
+                [`<span class="tok">✓ Phone accepted: 01056789012</span>`, 180],
+                [`<br>`, 60],
+                [`<span class="tc">  ── ID (unique check) ────────────────────</span>`, 100],
+                [`<span class="tp">Enter student's ID number:</span>  <span class="ti">2024001</span>`, 340],
+                [`<span class="terr">✗ ID already exists. Please enter a unique ID:</span>  <span class="ti">2024002</span>`, 300],
+                [`<span class="terr">✗ ID already exists. Please enter a unique ID:</span>  <span class="ti">2024099</span>`, 300],
+                [`<span class="tok">✓ Unique ID accepted: 2024099</span>`, 180],
+                [`<br>`, 60],
+                [`<span class="tok">✓ Student added successfully.</span>`, 280],
+                [`<br>`, 120],
+            ],
+        };
+
+        async function tSim(key, btn) {
+            document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('act'));
+            btn && btn.classList.add('act');
+            await tLines(SIMS[key]);
+            document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('act'));
+        }
+
+        // ── SCROLL REVEAL ──
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach((e, i) => {
+                if (e.isIntersecting) {
+                    setTimeout(() => e.target.classList.add('in'), i * 70);
+                    obs.unobserve(e.target);
+                }
+            });
+        }, { threshold: .1 });
+        document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    </script>
+</body>
+
+</html>
